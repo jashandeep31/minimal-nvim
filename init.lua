@@ -14,6 +14,7 @@ vim.o.splitright = true
 
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.o.mouse = "a"
+vim.opt.mousescroll = "ver:1,hor:1"
 
 -- Don't show the mode, since it's already in the status line
 vim.o.showmode = false
@@ -40,7 +41,7 @@ vim.o.timeoutlen = 300
 
 -- using the system clipboard
 vim.schedule(function()
-  vim.o.clipboard = "unnamedplus"
+	vim.o.clipboard = "unnamedplus"
 end)
 
 -- Enable persistent undo

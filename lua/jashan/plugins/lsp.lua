@@ -8,6 +8,7 @@ return {
       "saghen/blink.cmp",
     },
     config = function()
+      local typescript = require("jashan.typescript")
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       local has_blink, blink = pcall(require, "blink.cmp")
 
@@ -64,10 +65,8 @@ return {
             "typescript",
             "typescriptreact",
           },
-          -- Prefer the compiler project over a package manifest. In monorepos,
-          -- package.json is often nested, whereas tsconfig.json/jsconfig.json
-          -- defines the workspace that TypeScript should index for renames.
-          root_markers = { { "tsconfig.json", "jsconfig.json" }, "package.json", ".git" },
+          root_dir = typescript.classic_root,
+          before_init = typescript.classic_init,
           settings = {
             typescript = {
               inlayHints = {
@@ -81,6 +80,20 @@ return {
                 includeInlayParameterNameHints = "all",
                 includeInlayFunctionParameterTypeHints = true,
                 includeInlayVariableTypeHints = true,
+              },
+            },
+          },
+        },
+        tsc = {
+          cmd = typescript.native_cmd,
+          root_dir = typescript.native_root,
+          filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
+          settings = {
+            ["js/ts"] = {
+              inlayHints = {
+                parameterNames = { enabled = "all" },
+                parameterTypes = { enabled = true },
+                variableTypes = { enabled = true },
               },
             },
           },
@@ -210,7 +223,7 @@ return {
       local enabled_servers = {}
 
       for name, config in pairs(servers) do
-        if vim.fn.executable(config.cmd[1]) == 1 then
+        if type(config.cmd) == "function" or vim.fn.executable(config.cmd[1]) == 1 then
           vim.lsp.config(name, config)
           table.insert(enabled_servers, name)
         end
